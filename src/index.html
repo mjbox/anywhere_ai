@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Anywhere · 터미널</title>
+    <link rel="stylesheet" href="/term.css" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <form id="login" hidden>
+      <b>◈ Anywhere</b>
+      <h1>내 Mac에 연결</h1>
+      <input
+        type="password"
+        autocomplete="current-password"
+        placeholder="호스트 암호"
+        required
+      /><button class="accent">연결</button>
+      <button type="button" id="loginSettings">설정</button>
+      <p role="alert"></p>
+    </form>
+    <dialog id="passwordDialog" aria-labelledby="settingsTitle">
+      <div id="settingsMenu">
+        <header>
+          <h2 id="settingsTitle">설정</h2>
+          <button id="closeSettings">닫기</button>
+        </header>
+        <button id="changePassword">
+          비밀번호 변경 <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <form id="passwordForm" hidden>
+        <h2 id="passwordTitle">비밀번호 변경</h2>
+        <p>저장하면 다른 기기는 로그아웃됩니다. 실행 중인 셸은 유지됩니다.</p>
+        <label
+          >현재 비밀번호<input
+            type="password"
+            name="current"
+            autocomplete="current-password"
+            required
+        /></label>
+        <label
+          >새 비밀번호 · 4자 이상<input
+            type="password"
+            name="next"
+            autocomplete="new-password"
+            required
+            minlength="4"
+        /></label>
+        <label
+          >새 비밀번호 확인<input
+            type="password"
+            name="confirm"
+            autocomplete="new-password"
+            required
+            minlength="4"
+        /></label>
+        <p role="alert"></p>
+        <button type="button" id="cancelPassword">취소</button>
+        <button class="accent">저장</button>
+      </form>
+    </dialog>
+    <main hidden>
+      <aside>
+        <header><b>◈ Anywhere</b><button id="logout">로그아웃</button></header>
+        <button class="accent" id="new">＋ 새 터미널</button
+        ><button id="group">＋ 그룹</button>
+        <p id="status" role="status"></p>
+        <div id="retry" hidden>
+          <p></p>
+          <button id="apply">다시 적용</button
+          ><button id="discard">버리기</button>
+        </div>
+        <button id="sideSettings">설정</button>
+        <nav></nav>
+      </aside>
+      <section>
+        <header>
+          <button id="menu">☰</button><strong id="title">작업공간</strong
+          ><small id="role"></small
+          ><button hidden id="take">제어 가져오기</button
+          ><button id="history">기록</button
+          ><button id="restart" hidden>새 셸 열기</button
+          ><button id="stop">종료</button
+          ><button id="headerSettings">설정</button>
+        </header>
+        <div id="view">
+          <article>
+            <h1>터미널을 열어 시작하세요</h1>
+            왼쪽에서 새 터미널을 만들거나 기존 작업을 선택하세요.
+          </article>
+        </div>
+        <footer>
+          <button id="esc">Esc</button><button id="tab">Tab</button
+          ><button id="interrupt">Ctrl C</button
+          ><textarea rows="1" placeholder="한글 또는 여러 줄 입력"></textarea
+          ><button id="insert">삽입</button
+          ><button id="submit" class="accent">전송</button>
+        </footer>
+      </section>
+    </main>
+    <dialog id="create">
+      <form>
+        <h2>새 터미널</h2>
+        <input placeholder="이름" name="title" required maxlength="64" /><input
+          placeholder="시작 폴더 · 기본 홈"
+          name="cwd"
+        /><select name="group"></select
+        ><label
+          ><input type="checkbox" name="persist" /> Persistent · tmux</label
+        ><label
+          ><input type="checkbox" checked name="auto" /> 재부팅 후 새 셸
+          열기</label
+        ><button type="button" id="cancel">취소</button
+        ><button class="accent">만들기</button>
+      </form>
+    </dialog>
+    <dialog id="log">
+      <button id="older">이전 200줄</button><button id="close">닫기</button>
+      <pre></pre>
+    </dialog>
+    <script src="/term.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

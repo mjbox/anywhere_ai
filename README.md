@@ -1,96 +1,46 @@
-# anywhere_ai
+# Anywhere AI 2027v1 · Mac용 웹 터미널 시제품
 
-`anywhere_ai` is a web-accessible PTY terminal server for a trusted desktop or
-home server. It lets an approved browser client connect to the host machine,
-create multiple independent shell sessions, switch between them, and run
-interactive CLI tools such as `codex`, `claude`, `ssh`, editors, and shell
-scripts.
+**Mac에서 실제 셸을 열고 다른 브라우저에서 같은 작업을 확인할 수 있다.** 두 번째 창은 현재 화면부터 보여 준다. 그룹과 순서는 Mac에 저장한다. 로컬 Persistent를 쓰면 웹 서버를 교체해도 기존 tmux 셸을 다시 찾는다. Mac 전체를 재부팅한 경우에는 옵션에 따라 같은 터미널에 새 셸을 연다.
 
-## Features
+## 내 Mac에서 시작하기
 
-- Real PTY-backed terminal sessions through `@lydell/node-pty`.
-- Browser terminal UI powered by React and xterm.js.
-- Multiple independent sessions that keep running while the browser disconnects.
-- Session create, switch, rename, refresh, terminate, and remove controls.
-- Configurable keyboard shortcuts and browser voice input.
-- Unread indicators and optional browser notifications for inactive session
-  output.
-- Single admin token authentication for HTTP APIs and WebSocket connections.
+검증 환경은 macOS, Node.js 26, tmux 3.7이다. 이 폴더에서 처음 설치할 때 `npm ci`를 실행한다. 의존성이 이미 설치돼 있다면 바로 시작할 수 있다.
 
-## Requirements
+1. `npm start`를 실행한다. 처음에는 콘솔의 임시 암호를 확인한다. 이미 암호를 저장한 경우에는 저장된 암호가 우선한다.
+2. 같은 Mac에서 [로컬 접속 화면](http://127.0.0.1:7327)을 열고 암호를 입력한다. 포트를 바꾸려면 시작 전에 `ANY_PORT`를 지정한다.
+3. **새 터미널**에서 이름과 시작 폴더를 선택한다. 처음에는 일반 셸에서 작업한다. 별도 설정 없이 Mac에 준비된 CLI를 직접 실행할 수 있다.
+4. 창을 하나 더 열고 같은 터미널을 선택한다. **기록**으로 이전 출력을 200줄씩 읽는다. **제어 가져오기**를 누르면 새 창이 입력과 화면 크기를 맡는다.
+5. 그룹을 만들고 터미널 옆 목록으로 소속을 옮긴다. ‘저장됨’을 확인하면 창을 닫아도 된다. 호스트가 받지 못한 변경은 다른 기기에서 보이지 않는다.
 
-- Node.js 20 or newer.
-- A local shell such as `/bin/zsh`, `bash`, or `pwsh`.
-- Optional: `codex`, `claude`, or other AI CLIs installed and logged in on the
-  host machine.
-- New terminal sessions start in the host user's home directory (`~`).
+브라우저를 닫아도 실행은 계속된다. 터미널에서 **종료**를 누르면 해당 셸을 끝낸다. **제거**는 종료된 항목을 목록에서 지운다. 서버를 실행한 콘솔에서 Ctrl+C를 누르면 일반 셸도 중단될 수 있다. 웹 서버만 재시작하면 로그인이 풀리므로 다시 인증한다.
 
-## Setup
+## 재부팅에 대비하기
 
-```bash
-npm install
-cp .env.example .env
-```
+로컬 세션을 만들 때 **Persistent**와 **재부팅 후 새 셸 열기**를 선택한다. 그룹과 터미널 ID는 SQLite에 남는다. 실행 중인 tmux의 작업 폴더를 5초 간격으로 확인한다. 호스트 재부팅으로 이전 실행이 끝났다면 다음 서버 시작 때 마지막으로 저장한 위치에 새 셸을 연다. 폴더를 찾지 못하면 연결한 뒤 **복원 재시도**를 누른다. 메모리에 있던 출력과 실행 중인 명령을 복구하거나 이전 입력을 재전송하지 않는다.
 
-Edit `.env` before starting the server. Set `ANYWHERE_AI_ADMIN_TOKEN` to a long
-random token and adjust host, port, or shell settings as needed. `.env` is
-ignored by git and must not be committed.
+기본값은 수동 시작이다. Mac 로그인 때마다 자동으로 시작하려면 이 프로젝트를 유지할 위치에서 `npm run login -- preview`로 사용자 LaunchAgent 설정을 확인한다. `npm run login -- enable`은 다음 로그인부터 적용할 파일을 등록한다. 처음 생성한 `.state/login-password`에 있는 임시 암호는 비밀번호를 변경하기 전까지만 쓴다. `npm run login -- disable`은 다음 로그인부터 자동 시작을 해제한다. 실행 중인 서비스는 그대로 둔다. 수동 서버와 자동 서비스를 같은 저장소에 동시에 실행하지 않는다.
 
-Start development mode:
+## 비밀번호 바꾸기
 
-```bash
-npm run dev
-```
+로그인 화면이나 작업 화면 상단에서 **설정 → 비밀번호 변경**을 누른다. 현재 암호와 새 암호를 입력한다. 새 암호는 4자 이상이어야 한다. 저장하면 현재 로그인은 유지되고 다른 로그인은 해제된다. 실행 중인 터미널은 계속 동작한다.
 
-Open the Vite URL printed by the dev server, then enter the admin token.
+변경 후 `.state/login-password`에는 검증용 해시가 저장된다. 파일에 표시되는 문자열로 로그인할 수 없으므로 새 비밀번호를 따로 기억해야 한다.
 
-Build and run the production server:
+## 네트워크와 데이터 범위
 
-```bash
-npm run build
-npm start
-```
+- 기본 주소는 Mac 내부에서만 열린다. 이 셸은 실행한 Mac 사용자 권한으로 동작한다. 비밀번호와 화면을 공유하지 않는다. 공개 인터넷에 노출하지 않는다.
+- 다른 PC에서 접속하려면 사설망의 HTTPS 역방향 프록시가 필요하다. `.state/https-origin` 파일이나 `ANY_ORIGIN` 환경 변수에 브라우저에서 열 HTTPS 주소를 경로와 끝 슬래시 없이 지정한다. 프록시는 원래 Host 헤더와 WebSocket 연결을 전달해야 한다. 환경 변수가 파일보다 우선한다. HTTPS 주소를 지정해도 로컬 주소는 유지된다. Tailscale Serve로 연결한 경우 접속 기기도 같은 Tailscale 네트워크에 연결돼 있어야 한다.
+- 기존 프로젝트와 별도로 `.state`에 DB와 tmux 소켓을 둔다. 이전 버전의 DB나 인증값을 가져오지 않는다. 운영 중인 저장소를 시험용으로 쓰지 않는다.
 
-By default the server listens on `127.0.0.1:3020`.
+## 테스트와 남은 작업
 
-## Configuration
+2026년 12월 13일 [자동 검사](tests/app.test.js)를 Chromium과 WebKit에서 각각 통과했다. 재현하려면 Playwright 브라우저가 없는 환경에서 먼저 `npx playwright install chromium webkit`을 실행한다.
 
-Runtime settings are loaded from `.env` before the server reads
-`process.env`. Existing environment variables take precedence over values in
-`.env`.
+| 실행 | 확인하는 조건 |
+|---|---|
+| `npm test` | Chromium 두 브라우저 컨텍스트, 실제 PTY와 tmux, 정상 폴더 복원 |
+| `ANY_BROWSER=webkit ANY_MISSING_FOLDER=1 npm test` | WebKit에서 같은 시나리오와 누락된 폴더의 복원 재시도 |
 
-- `ANYWHERE_AI_ADMIN_TOKEN`: required admin token for the app, APIs, and
-  WebSockets.
-- `ANYWHERE_AI_HOST`: listen host, default `127.0.0.1`.
-- `ANYWHERE_AI_PORT`: listen port, default `3020`.
-- `ANYWHERE_AI_SHELL`: shell path, default `$SHELL` or `/bin/zsh`.
+각 실행에서 7,000줄 출력, 창 크기 차이, 제어권, 한글 출력, 그룹 저장과 충돌 거부, 웹 서버 교체 10회, 데몬 재시작, 모의 재부팅 후 새 셸 중복 방지, 종료와 제거를 확인한다. 모의 재부팅은 시험용 tmux를 종료하고 시험 DB의 이전 부팅 식별값을 바꾼다. 자동 시작 설정은 임시 홈 폴더에서 파일 생성과 해제만 확인한다.
 
-For private remote access through Tailscale or another trusted network, bind the
-server to all host interfaces:
-
-```dotenv
-ANYWHERE_AI_HOST=0.0.0.0
-```
-
-Then connect through the private network address or DNS name. Do not expose this
-service directly to the public internet.
-
-## Development Commands
-
-- `npm run dev`: run Vite and the PTY server in development mode.
-- `npm test`: run automated tests.
-- `npm run lint`: run TypeScript checks.
-- `npm run build`: build the server and client.
-- `npm start`: run the built server.
-
-## AI CLI Login Model
-
-This app does not store OpenAI, Claude, or browser session credentials. It uses
-the host machine exactly like a local terminal. Install and log in to tools such
-as `codex` or `claude` on the host, then run them inside a web terminal session.
-If a CLI needs environment variables, keep the real values in `.env`.
-
-## Session Lifetime
-
-Sessions stay alive while the server process is running. If the server restarts,
-existing PTY sessions are gone. A future version can add `tmux`-based recovery.
+실제 Mac 전원 재시작, 두 물리 PC 사이의 HTTPS 경로, 휴대폰 한글 조합, 화면의 모든 프레임과 장시간 부하는 미검증이다. 분할 배치, 읽던 줄의 재접속 복원, 파일·SSH 전용 화면, 도구 간 초안 전달은 아직 구현하지 않았다. [PRD](docs/01-prd.md)와 [전체 인수 조건](docs/06-acceptance.md)은 정식 출시 목표다. 이 시제품의 자동 검사 결과와 구분한다.
